@@ -17,7 +17,8 @@ window.MEDIA = {
   video:   { title: "Videos", blurb: "Watch a pattern or a rule explained, about seven minutes each.",
     series: {
       "30 High-value SAT words": "The thirty words in four videos, about ten minutes each, taught part by part through the patterns behind SAT vocabulary. Watch them in order.",
-      "SAT grammar program": "Six routines for every SAT grammar question: spot the signal, run the check, take the action. Watch the podcast video first, then the review."
+      "SAT grammar program": "Six routines for every SAT grammar question: spot the signal, run the check, take the action. Watch the podcast video first, then the review.",
+      "SAT grammar explainers": "Each rule of the grammar program taught step by step, about seven minutes each, with six questions at the end. Watch them in order."
     },
     episodes: [
       { id: "v-top30-1", series: "30 High-value SAT words", title: "SAT-Top30-V1-Parts-1-2", mins: 11, short: "Parts 1–2", youtube: "QikdsCrXfB8", stage: "vocab",
@@ -31,7 +32,13 @@ window.MEDIA = {
       { id: "v-gram-1", series: "SAT grammar program", title: "The SAT grammar program (podcast + quiz)", mins: 8, short: "Grammar program", youtube: "XywgqlAtszE", stage: "boundaries",
         note: "Join · Interrupter · No punctuation · Agree · Main verb · Dangling modifier, then a 6-question quiz" },
       { id: "v-gram-2", series: "SAT grammar program", title: "SAT grammar review (decision tree)", mins: 5, short: "Grammar review", youtube: "mefbjrTyxGI", stage: "boundaries",
-        note: "Build the decision tree, then run it on six examples" }
+        note: "Build the decision tree, then run it on six examples" },
+      { id: "v-gramx-1", series: "SAT grammar explainers", title: "SAT Grammar Explainer 1 - Boundaries", mins: 7, short: "Explainer 1", youtube: "Ya8NYgb5q5s", stage: "boundaries",
+        note: "Join · Interrupter · No punctuation · semicolon lists, then 6 questions" },
+      { id: "v-gramx-2", series: "SAT grammar explainers", title: "SAT Grammar Explainer 2 - Verbs", mins: 6, short: "Explainer 2", youtube: "JvjukE9KHcg", stage: "form-sense",
+        note: "Agree · Main verb · Tense, then 6 questions" },
+      { id: "v-gramx-3", series: "SAT grammar explainers", title: "SAT Grammar Explainer 3 - Modifiers and reference", mins: 6, short: "Explainer 3", youtube: "nxOR3el3KjI", stage: "form-sense",
+        note: "Dangling modifier · Pronouns · Plurals and possessives · the whole tree, then 6 questions" }
     ] },
   extras:  { title: "Extras", blurb: "Links T.Chris adds for practice.", items: [] }
 };
