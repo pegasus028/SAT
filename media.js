@@ -16,7 +16,8 @@ window.MEDIA = {
   podcast: { title: "Podcasts", blurb: "Listen on the way to school. Nothing to answer.", episodes: [] },
   video:   { title: "Videos", blurb: "Watch a pattern or a rule explained, about seven minutes each.",
     series: {
-      "30 High-value SAT words": "The thirty words in four videos, about ten minutes each, taught part by part through the patterns behind SAT vocabulary. Watch them in order."
+      "30 High-value SAT words": "The thirty words in four videos, about ten minutes each, taught part by part through the patterns behind SAT vocabulary. Watch them in order.",
+      "SAT grammar program": "Six routines for every SAT grammar question: spot the signal, run the check, take the action. Watch the podcast video first, then the review."
     },
     episodes: [
       { id: "v-top30-1", series: "30 High-value SAT words", title: "SAT-Top30-V1-Parts-1-2", mins: 11, short: "Parts 1–2", youtube: "QikdsCrXfB8", stage: "vocab",
@@ -26,7 +27,11 @@ window.MEDIA = {
       { id: "v-top30-3", series: "30 High-value SAT words", title: "SAT-Top30-V3-Parts-5-7", mins: 9, short: "Parts 5–7", youtube: "oPQtCuDun6A", stage: "vocab",
         note: "Part 5 Fit and mismatch · Part 6 Attitude · Part 7 How two things are tied" },
       { id: "v-top30-4", series: "30 High-value SAT words", title: "SAT-Top30-V4-Parts-8-9-Summary", mins: 9, short: "Parts 8–9 + summary", youtube: "WxbotHOFU1o", stage: "vocab",
-        note: "Part 8 Transitions · Part 9 Patterns · Summary table" }
+        note: "Part 8 Transitions · Part 9 Patterns · Summary table" },
+      { id: "v-gram-1", series: "SAT grammar program", title: "The SAT grammar program (podcast + quiz)", mins: 8, short: "Grammar program", youtube: "XywgqlAtszE", stage: "boundaries",
+        note: "Join · Interrupter · No punctuation · Agree · Main verb · Dangling modifier, then a 6-question quiz" },
+      { id: "v-gram-2", series: "SAT grammar program", title: "SAT grammar review (decision tree)", mins: 5, short: "Grammar review", youtube: "mefbjrTyxGI", stage: "boundaries",
+        note: "Build the decision tree, then run it on six examples" }
     ] },
   extras:  { title: "Extras", blurb: "Links T.Chris adds for practice.", items: [] }
 };
