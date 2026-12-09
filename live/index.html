@@ -57,13 +57,18 @@
   .clock{position:sticky;top:0;z-index:3;text-align:center;font-family:'Fraunces',serif;font-weight:900;font-size:26px;background:var(--gold);color:#1a1410;border-radius:12px;padding:6px;margin-bottom:6px}
   .clock.warn{background:var(--red);color:#fff} .clock.up{background:#39406a;color:var(--ink);font-size:18px;padding:10px}
 </style>
+<script>/* always load the newest page: compare with version.json (never cached) */
+(function(){ var V = '2026-12-09f';
+  fetch('version.json?_=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.v && j.v !== V && sessionStorage.getItem('lv-reloaded') !== j.v) { sessionStorage.setItem('lv-reloaded', j.v);
+      var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.href); } }).catch(function(){}); })();</script>
 </head>
 <body>
 <header><b>Live Vote</b><span id="who"></span></header>
 <main id="app"><div class="wait"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></main>
-<script src="config.js?v=2026-12-09e"></script>
-<script src="sets.js?v=2026-12-09e"></script>
-<script src="core.js?v=2026-12-09e"></script>
+<script src="config.js?v=2026-12-09f"></script>
+<script src="sets.js?v=2026-12-09f"></script>
+<script src="core.js?v=2026-12-09f"></script>
 <script>
 var KEY = 'livevote-v1';
 var API = window.API_URL || '';
