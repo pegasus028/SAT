@@ -62,13 +62,13 @@ window.LIVE_SETS = [{
                        'After eating three bowls of noodles, Fah had a stomach ache.',
                        'After eating three bowls of noodles, the stomach of Fah started to hurt.'],
              why: 'The person who ate must be the subject after the comma: Fah.' } },
-    { id: 'b', label: 'Bonus · double points', context: "A line from Ploy's personal statement", bonus: true,
-      text: 'In my free time I love cooking my family and my cat.',
-      fix: { q: 'No talking! Which version should Ploy send?', answer: 2, routine: 'Lists + No punctuation',
-             options: ['In my free time I love cooking my family, and my cat.',
-                       'In my free time I love, cooking my family and my cat.',
-                       'In my free time I love cooking, my family and my cat.'],
-             why: 'The comma separates the three things she loves. Never put a comma between a verb and its object (love, cooking).' } }
+    { id: 'b', label: 'Bonus · double points', context: "Fah's message to the class chat", bonus: true,
+      text: 'Ploy loves her new kitten she buys it a toy every week.',
+      fix: { q: 'No talking! Which version should Fah send?', answer: 1, routine: 'Join',
+             options: ['Ploy loves her new kitten, she buys it a toy every week.',
+                       'Ploy loves her new kitten; she buys it a toy every week.',
+                       'Ploy loves her new kitten she, buys it a toy every week.'],
+             why: 'Two complete sentences meet, so join them with a semicolon or a full stop. A comma alone is not enough.' } }
   ],
   sabotage: {
     clean: 'Ploy has lived in Bangkok since 2020; her two cats are even lazier than she is.',
