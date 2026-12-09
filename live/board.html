@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Vote · Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14182b;--panel:#1d2340;--ink:#1a1410;--paper:#f4ead7;--mute:rgba(244,234,215,.62);--gold:#c8961e;--gold2:#e0a62b;
+        --silver:#cfc3a8;--bronze:#c08a58;--green:#3fae74;--red:#e0604a;--blue:#4f8ef0;--violet:#9a7be0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--paper);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;overflow:hidden}
+  .top{display:flex;align-items:center;gap:8px;padding:10px 18px;background:#0f1324;border-bottom:1px solid #2a3157;flex-wrap:wrap}
+  .brand{font-family:'Fraunces',serif;font-weight:900;font-size:20px;color:var(--gold2);margin-right:10px}
+  .steplbl{font-size:14px;color:var(--mute);margin-right:auto}
+  .top button,.top select{font:inherit;font-size:14px;padding:8px 14px;border-radius:9px;border:2px solid #39406a;background:transparent;color:var(--paper);cursor:pointer}
+  .top button.primary{background:var(--gold2);border-color:var(--gold2);color:#1a1410;font-weight:700;padding:8px 22px}
+  .status{font-size:12px;color:var(--mute);margin-left:6px}
+  .body{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:calc(100% - 58px)}
+  .stage{padding:26px 40px;overflow:auto}
+  .side{background:#171c33;border-left:1px solid #2a3157;padding:18px;overflow:auto}
+  .side h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:12px;color:var(--gold2)}
+  .lg{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:8px;margin:8px 0;font-size:15px}
+  .lg .bar{height:16px;border-radius:8px;background:#2a3157;overflow:hidden}
+  .lg .bar i{display:block;height:100%;background:var(--gold2);border-radius:8px;transition:width .6s}
+  .lg .n{text-align:right;font-weight:700}
+  .side .tiny{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.5}
+  .ctx{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);margin-bottom:10px}
+  .sent{font-family:'Fraunces',serif;font-size:clamp(30px,3.4vw,52px);line-height:1.25;font-weight:700;margin-bottom:24px}
+  .q{font-size:clamp(20px,1.9vw,28px);font-weight:700;margin:6px 0 16px}
+  .count{display:inline-block;background:#252c4f;border-radius:999px;padding:6px 16px;font-size:18px;margin-bottom:18px}
+  .count b{color:var(--gold2)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .opt{position:relative;background:var(--panel);border:3px solid transparent;border-radius:16px;padding:18px 22px;margin-bottom:14px;overflow:hidden}
+  .opt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(79,142,240,.22);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .opt.right{border-color:var(--green)} .opt.right .fill{background:rgba(63,174,116,.3)}
+  .opt .in{position:relative;display:flex;align-items:center;gap:14px;font-size:clamp(19px,1.8vw,27px);line-height:1.35}
+  .opt .tag{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700}
+  .opt .pc{margin-left:auto;font-weight:700;font-size:22px;white-space:nowrap}
+  .two .opt .in{flex-direction:column;align-items:flex-start;gap:6px}
+  .two .opt .hand{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  .two .opt .pc{margin-left:0}
+  .why{background:#232a4a;border-left:6px solid var(--green);border-radius:12px;padding:16px 20px;font-size:clamp(18px,1.6vw,24px);line-height:1.45;margin-top:6px}
+  .chip{display:inline-block;background:var(--violet);color:#fff;border-radius:999px;padding:5px 14px;font-size:16px;font-weight:700;margin-bottom:8px}
+  .join{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center}
+  .qr{background:#fff;border-radius:16px;padding:14px;width:300px;height:300px;display:grid;place-items:center}
+  .qr svg{width:100%;height:100%}
+  .url{font-family:'Fraunces',serif;font-size:clamp(26px,2.6vw,40px);font-weight:900;color:var(--gold2);word-break:break-all}
+  .names{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;font-size:15px;line-height:1.6;color:var(--mute)}
+  .names div{background:#1b2140;border-radius:12px;padding:10px 14px}
+  .names b{color:var(--paper)}
+  .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .menu .opt .in{flex-direction:column;align-items:flex-start;gap:4px}
+  .menu .code{font-family:'Fraunces',serif;font-size:44px;font-weight:900;color:var(--gold2)}
+  .broken{font-size:clamp(18px,1.6vw,23px);line-height:1.45}
+  .broken mark{background:rgba(224,96,74,.35);color:inherit;border-radius:5px;padding:0 4px}
+  .big{font-family:'Fraunces',serif;font-size:56px;font-weight:900}
+  .routines{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .routines span{background:#252c4f;border-radius:999px;padding:5px 12px;font-size:14px;color:var(--mute)}
+</style>
+<link rel="stylesheet" href="podium.css?v=2026-12-09a">
+</head>
+<body>
+<div class="top">
+  <span class="brand">Live Vote</span>
+  <span class="steplbl" id="steplbl"></span>
+  <button id="backBtn" title="Left arrow">◀ Back</button>
+  <button id="nextBtn" class="primary" title="Right arrow or Space">Next ▶</button>
+  <button id="podiumBtn">Podium</button>
+  <button id="musicBtn">🎵 Music on</button>
+  <button id="fsBtn">Fullscreen</button>
+  <button id="resetBtn">Reset</button>
+  <span class="status" id="status">Connecting…</span>
+</div>
+<div class="body">
+  <div class="stage" id="stage"></div>
+  <div class="side"><h3>Column league</h3><div id="league"></div>
+    <p class="tiny">Average points per student in each column, so a small column is not at a disadvantage.</p></div>
+</div>
+<canvas id="confetti"></canvas>
+<div class="podium" id="podium">
+  <div class="clapside l" id="clapL"></div>
+  <div class="clapside r" id="clapR"></div>
+  <h2>Final Standings</h2>
+  <div class="psub" id="psub">Column league</div>
+  <div class="plinks" id="plinks"></div>
+  <div class="rest" id="rest"></div>
+  <div class="podbtns"><button id="muteBtn">🔊 Mute crowd</button><button id="closePodium">Close</button></div>
+</div>
+<script src="qrcode.js?v=1.4.4"></script>
+<script src="config.js?v=2026-12-09a"></script>
+<script src="sets.js?v=2026-12-09a"></script>
+<script src="core.js?v=2026-12-09a"></script>
+<script src="podium.js?v=2026-12-09a"></script>
+<script>
+var API = window.API_URL || '';
+function apiReady(){ return API && API.indexOf('PASTE_') !== 0; }
+async function get(params){ var r = await fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + params + '_=' + Date.now()); return r.json(); }
+async function post(body){ var r = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}); return r.json(); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+var SET_ID = (new URLSearchParams(location.search)).get('set') || 'dsrst';
+var state = {step:0, set:SET_ID}, students = [], localUntil = 0, lastDraw = '';
+var JOIN_URL = new URL('./', location.href).href;
+
+function set_(){ return LIVE.set(state.set || SET_ID); }
+function steps(){ return LIVE.steps(set_()); }
+function cur(){ var S = steps(); return S[Math.max(0, Math.min(state.step || 0, S.length - 1))]; }
+function withAssign(r){ var a = state.assign || {}; return Object.assign({}, r, {assign:a[String(r.name).toLowerCase()] || null}); }
+
+/* ---------- poll ---------- */
+async function poll(){
+  if (!apiReady()) { $('status').textContent = 'Set API_URL in config.js'; draw(); return; }
+  try {
+    var r = await get('');
+    if (r && r.ok) {
+      students = r.students || [];
+      if (Date.now() > localUntil && r.state) state = Object.assign({step:0, set:SET_ID}, r.state);
+      $('status').textContent = 'Live · ' + students.length + ' joined';
+      draw();
+    }
+  } catch (e) { $('status').textContent = 'Connection lost, retrying'; }
+}
+async function go(step){
+  var S = steps(); step = Math.max(0, Math.min(step, S.length - 1));
+  var ns = {set:state.set || SET_ID, step:step, assign:state.assign || null};
+  if (S[step].kind === 'sabFind' && S[state.step] && S[state.step].kind !== 'sabFind') ns.assign = makeAssign();
+  if (S[step].kind === 'sabMake') ns.assign = null;
+  state = ns; localUntil = Date.now() + 6000; lastDraw = ''; draw();
+  if (S[step].kind === 'final') setTimeout(showPodium2, 700);
+  try { await post({action:'state', state:ns}); } catch (e) { $('status').textContent = 'Could not send. Press again.'; }
+}
+/* Sabotage swap: shuffle everyone who made one into a ring, so each girl gets someone else's sentence. */
+function makeAssign(){
+  var makers = students.filter(function(s){ return s.sab && s.sab.code; });
+  for (var i = makers.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = makers[i]; makers[i] = makers[j]; makers[j] = t; }
+  var a = {};
+  makers.forEach(function(s, i){ var from = makers[(i + 1) % makers.length]; a[s.name.toLowerCase()] = {from:from.name, code:from.sab.code}; });
+  /* students who never picked a code still get a sentence to fix */
+  var codes = Object.keys(set_().sabotage.breaks);
+  students.forEach(function(s){ var k = s.name.toLowerCase(); if (!a[k]) { var src = makers.length ? makers[Math.floor(Math.random() * makers.length)] : null;
+    a[k] = {from:src ? src.name : '', code:src ? src.sab.code : codes[Math.floor(Math.random() * codes.length)]}; } });
+  return a;
+}
+
+/* ---------- drawing ---------- */
+function draw(){
+  var set = set_(), S = steps(), st = cur();
+  var key = JSON.stringify([state, students.map(function(s){ return [s.name, s.col, s.votes, s.sab]; })]);
+  musicFor(st);
+  if (key === lastDraw) return; lastDraw = key;
+  $('steplbl').textContent = (state.step || 0) + ' / ' + (S.length - 1) + ' · ' + label(st, set);
+  var it = st.i !== undefined ? set.items[st.i] : null, h = '';
+  if (st.kind === 'lobby') h = lobby(set);
+  else if (st.kind === 'intro') h = sentence(it) + '<p class="q">Read it like a robot. What does it literally say?</p>';
+  else if (st.kind === 'read' || st.kind === 'readRev') h = readView(it, st.kind === 'readRev');
+  else if (st.kind === 'fix' || st.kind === 'fixRev') h = fixView(it, st.kind === 'fixRev');
+  else if (st.kind === 'sabMake') h = sabMake(set);
+  else if (st.kind === 'sabFind') h = sabFind(set);
+  else if (st.kind === 'sabRev') h = sabRev(set);
+  else if (st.kind === 'final') h = '<div class="ctx">Finished</div><div class="sent">If a reader can laugh at it, fix it before you send it.</div><p class="q">Same check for your portfolio, your emails and your IELTS essays.</p>';
+  $('stage').innerHTML = h;
+  league();
+  requestAnimationFrame(function(){ document.querySelectorAll('.fill[data-w]').forEach(function(f){ f.style.width = f.dataset.w + '%'; }); });
+}
+function label(st, set){
+  if (st.i !== undefined) { var it = set.items[st.i];
+    return it.label + ' · ' + ({intro:'read', read:'vote: literal meaning', readRev:'reveal', fix:'vote: the fix', fixRev:'reveal'})[st.kind]; }
+  return ({lobby:'Join', sabMake:'Sabotage: break it', sabFind:'Sabotage: find it', sabRev:'Sabotage: reveal', final:'Finish'})[st.kind];
+}
+function sentence(it){ return '<div class="ctx">' + esc(it.label) + ' · ' + esc(it.context) + '</div><div class="sent">“' + esc(it.text) + '”</div>'; }
+function voted(key){ return students.filter(function(s){ return s.votes && s.votes[key] !== undefined; }); }
+function countLine(n, verb){ return '<div class="count"><b>' + n + '</b> of ' + students.length + ' ' + (verb || 'voted') + '</div>'; }
+function readView(it, rev){
+  var v = voted(it.id + '.read'), n = v.length;
+  var h = sentence(it) + '<p class="q">' + esc(it.read.q) + '</p>' + countLine(n) + '<div class="two">';
+  h += ['L', 'R'].map(function(k){
+    var c = v.filter(function(s){ return s.votes[it.id + '.read'] === k; }).length, pc = n ? Math.round(c / n * 100) : 0;
+    return '<div class="opt' + (rev && k === it.read.answer ? ' right' : '') + '"><div class="fill" data-w="' + (rev ? pc : 0) + '"></div><div class="in"><span class="hand">' + (k === 'L' ? '◀ Left' : 'Right ▶') + '</span><span>' + esc(it.read[k]) + '</span>' +
+      (rev ? '<span class="pc">' + c + ' · ' + pc + '%</span>' : '') + '</div></div>';
+  }).join('') + '</div>';
+  if (rev) h += '<div class="why">' + esc(it.read.note) + '</div>';
+  return h;
+}
+function fixView(it, rev){
+  var key = it.id + '.fix', v = voted(key), n = v.length;
+  var h = sentence(it) + '<p class="q">' + esc(it.fix.q) + '</p>' + countLine(n);
+  h += it.fix.options.map(function(o, j){
+    var c = v.filter(function(s){ return String(s.votes[key]) === String(j); }).length, pc = n ? Math.round(c / n * 100) : 0;
+    return '<div class="opt' + (rev && j === it.fix.answer ? ' right' : '') + '"><div class="fill" data-w="' + (rev ? pc : 0) + '"></div><div class="in"><span class="tag">' + 'ABC'[j] + '</span><span>' + esc(o) + '</span>' +
+      (rev ? '<span class="pc">' + c + ' · ' + pc + '%</span>' : '') + '</div></div>';
+  }).join('');
+  if (rev) h += '<div class="why"><span class="chip">' + esc(it.fix.routine) + '</span><br>' + esc(it.fix.why) + '</div>';
+  return h;
+}
+function lobby(set){
+  var qr = '';
+  try { var q = qrcode(0, 'M'); q.addData(JOIN_URL); q.make(); qr = q.createSvgTag({cellSize:8, margin:0, scalable:true}); } catch (e) { qr = '<span style="color:#000">QR unavailable</span>'; }
+  var byCol = {}; students.forEach(function(s){ (byCol[s.col] = byCol[s.col] || []).push(s.name); });
+  var names = Object.keys(byCol).sort(function(a, b){ return a - b; }).map(function(c){ return '<div><b>Column ' + c + ' (' + byCol[c].length + ')</b><br>' + byCol[c].map(esc).join('<br>') + '</div>'; }).join('');
+  return '<div class="ctx">' + esc(set.sub) + '</div><div class="sent" style="margin-bottom:18px">' + esc(set.title) + '</div>' +
+    '<div class="join"><div class="qr">' + qr + '</div><div><p class="q">Join on your phone or iPad</p><div class="url">' + esc(JOIN_URL.replace(/^https?:\/\//, '')) + '</div>' +
+    '<p class="q" style="margin-top:20px">' + students.length + ' joined</p>' +
+    '<div class="routines">' + set.routines.map(function(r){ return '<span>' + esc(r) + '</span>'; }).join('') + '</div></div></div>' +
+    '<div class="names">' + names + '</div>';
+}
+function sabMake(set){
+  var sb = set.sabotage, made = students.filter(function(s){ return s.sab && s.sab.code; }).length;
+  return '<div class="ctx">Sabotage · break it on purpose</div><div class="sent">“' + esc(sb.clean) + '”</div><p class="q">On your device, pick ONE way to break it. Keep it secret!</p>' + countLine(made, 'made a sabotage') +
+    '<div class="menu">' + Object.keys(sb.breaks).map(function(k){ var b = sb.breaks[k];
+      return '<div class="opt"><div class="in"><span class="code">' + k + '</span><b>' + esc(b.routine) + '</b><span>' + esc(b.how) + '</span></div></div>'; }).join('') + '</div>';
+}
+function sabFind(set){
+  var a = state.assign || {}, done = students.filter(function(s){ return s.sab && s.sab.tap !== null && s.sab.tap !== undefined && s.sab.find; }).length;
+  return '<div class="ctx">Sabotage · find the mistake</div><div class="sent">You have a classmate’s broken sentence.</div>' +
+    '<p class="q">1. Tap the word with the mistake. 2. Name the routine: J, A or M.</p>' + countLine(done, 'finished') +
+    '<p class="q" style="color:var(--mute);font-weight:400">' + Object.keys(a).length + ' sentences handed out.</p>';
+}
+function sabRev(set){
+  var sb = set.sabotage, a = state.assign || {};
+  return '<div class="ctx">Sabotage · reveal</div><div class="menu">' + Object.keys(sb.breaks).map(function(k){
+    var b = sb.breaks[k], wi = LIVE.wrongIndex(b), made = 0, caught = 0;
+    students.forEach(function(s){ var x = a[s.name.toLowerCase()]; if (x && x.code === k) { made++; if (s.sab && s.sab.tap === wi && s.sab.find === k) caught++; } });
+    var w = LIVE.words(b.text).map(function(x, j){ return j === wi ? '<mark>' + esc(x) + '</mark>' : esc(x); }).join(' ');
+    return '<div class="opt"><div class="in"><span class="code">' + k + '</span><b>' + esc(b.routine) + '</b><span class="broken">' + w + '</span><span style="font-size:17px;color:var(--mute)">' + esc(b.fix) + '</span>' +
+      '<span class="pc" style="font-size:18px">Caught ' + caught + ' of ' + made + '</span></div></div>';
+  }).join('') + '</div>';
+}
+function colTable(){
+  var set = set_(), cols = {};
+  students.forEach(function(s){ var sc = LIVE.score(set, withAssign(s), state.step || 0); var c = cols[s.col] = cols[s.col] || {col:s.col, n:0, pts:0, right:0, asked:0};
+    c.n++; c.pts += sc.pts; c.right += sc.right; c.asked += sc.asked; });
+  return Object.keys(cols).map(function(k){ var c = cols[k]; c.avg = Math.round(c.pts / c.n); c.acc = c.asked ? Math.round(c.right / c.asked * 100) : 0; return c; })
+    .sort(function(a, b){ return b.avg - a.avg || b.acc - a.acc; });
+}
+function league(){
+  var t = colTable(), max = Math.max(1, Math.max.apply(null, t.map(function(c){ return c.avg; }).concat([1])));
+  $('league').innerHTML = t.length ? t.map(function(c){ return '<div class="lg"><span>Col ' + c.col + ' <small style="color:var(--mute)">(' + c.n + ')</small></span><span class="bar"><i style="width:' + (c.avg / max * 100) + '%"></i></span><span class="n">' + c.avg + '</span></div>'; }).join('')
+    : '<p class="tiny">Columns appear as students join.</p>';
+}
+function showPodium2(){
+  var t = colTable(); if (!t.length) return;
+  var order = [1, 0, 2], cls = ['b2', 'b1', 'b3'], medal = ['2', '1', '3'];
+  $('plinks').innerHTML = order.map(function(idx, pos){ var c = t[idx]; if (!c) return '';
+    return '<div class="pcol' + (idx === 0 ? ' winner' : '') + '">' + dancerSVG(idx + 1) + '<div class="block ' + cls[pos] + '"><div class="medal">' + medal[pos] + '</div>' +
+      '<div class="nm">Column ' + c.col + '</div><div class="sc">' + c.avg + '</div><div class="ac">avg pts · ' + c.acc + '% right · ' + c.n + ' students</div></div></div>'; }).join('');
+  var set = set_(), top = students.map(function(s){ return {name:s.name, sc:LIVE.score(set, withAssign(s), state.step || 0)}; })
+    .sort(function(a, b){ return b.sc.pts - a.sc.pts; }).slice(0, 9);
+  $('rest').innerHTML = '<b style="color:var(--gold2)">Top scorers</b><br>' + top.map(function(x, i){ return (i + 1) + '. ' + esc(x.name) + ' · ' + x.sc.pts + ' pts'; }).join('<br>') +
+    (t.length > 3 ? '<br><br>' + t.slice(3).map(function(c, i){ return (i + 4) + '. Column ' + c.col + ' · ' + c.avg; }).join('<br>') : '');
+  fillClaps(); $('podium').classList.add('show'); stopMusic(); startConfetti(); startCrowd();
+}
+function hidePodium2(){ $('podium').classList.remove('show'); stopConfetti(); stopCrowd(); }
+
+/* music plays softly while a vote is open */
+function musicFor(st){
+  var want = musicOn && ['read', 'fix', 'sabMake', 'sabFind'].indexOf(st.kind) >= 0 && !$('podium').classList.contains('show');
+  if (want) startMusic(); else stopMusic();
+}
+setInterval(function(){ musicFor(cur()); }, 600);
+
+/* ---------- controls ---------- */
+function on(id, fn){ $(id).onclick = fn; }
+on('nextBtn', function(){ go((state.step || 0) + 1); });
+on('backBtn', function(){ go((state.step || 0) - 1); });
+on('podiumBtn', showPodium2);
+on('closePodium', hidePodium2);
+on('muteBtn', function(){ crowdMuted = !crowdMuted; this.textContent = crowdMuted ? '🔇 Crowd muted' : '🔊 Mute crowd';
+  if (crowd) { try { var c = ac(); crowd.out.gain.setTargetAtTime(crowdMuted ? .0001 : .5, c.currentTime, .1); } catch (e) {} } });
+function musicLabel(){ $('musicBtn').textContent = musicOn ? '🎵 Music on' : '🔇 Music off'; }
+on('musicBtn', function(){ musicOn = !musicOn; try { localStorage.setItem('livevote-music', musicOn ? 'on' : 'off'); } catch (e) {} musicLabel(); musicFor(cur()); });
+musicLabel();
+on('fsBtn', function(){ if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); });
+on('resetBtn', async function(){
+  if (!confirm('Reset clears every student and every vote. Continue?')) return;
+  hidePodium2(); students = []; state = {step:0, set:SET_ID}; localUntil = Date.now() + 6000; lastDraw = ''; draw();
+  try { await post({action:'reset'}); await post({action:'state', state:{step:0, set:SET_ID}}); } catch (e) {}
+  poll();
+});
+document.addEventListener('keydown', function(e){
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go((state.step || 0) + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go((state.step || 0) - 1); }
+});
+draw(); poll(); setInterval(poll, 2000);
+</script>
+</body>
+</html>

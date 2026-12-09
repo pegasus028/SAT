@@ -1,0 +1,113 @@
+/* Podium, confetti, crowd and music: copied from the Investigative Reporter board (original drawn mascots and synth loop). */
+  /* ---------------- podium overlay ---------------- */
+  #confetti{position:fixed;inset:0;z-index:130;pointer-events:none;display:none}
+  #confetti.show{display:block}
+  .podium{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,rgba(40,28,14,.93),rgba(10,8,6,.985));
+          display:none;flex-direction:column;align-items:center;justify-content:center;z-index:120;padding:26px}
+  .podium.show{display:flex}
+  .podium h2{font-family:'Fraunces',serif;font-size:44px;color:var(--gold);margin-bottom:4px;
+             text-shadow:0 0 26px rgba(200,150,30,.55);animation:titlein .8s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes titlein{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+  .podium .psub{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,234,215,.6);margin-bottom:30px}
+  .plinks{display:flex;align-items:flex-end;gap:20px;margin-bottom:26px}
+  .pcol{display:flex;flex-direction:column;align-items:center;gap:8px;width:220px}
+  .pcol .nm{font-family:'Fraunces',serif;font-weight:900;font-size:22px;text-align:center;line-height:1.15}
+  .pcol .sc{font-family:'Fraunces',serif;font-size:30px;color:var(--gold)}
+  .pcol .ac{font-size:11px;color:rgba(244,234,215,.6);letter-spacing:.1em}
+  .block{width:100%;border:3px solid var(--gold);border-radius:12px 12px 0 0;display:flex;align-items:center;
+         justify-content:center;font-family:'Fraunces',serif;font-size:42px;font-weight:900;color:var(--ink);
+         transform-origin:bottom;animation:rise .75s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .b1{height:186px;background:var(--gold);animation-delay:.45s;box-shadow:0 0 46px rgba(200,150,30,.5)}
+  .b2{height:138px;background:var(--silver);animation-delay:.15s}
+  .b3{height:104px;background:var(--bronze);animation-delay:.3s}
+  .pcol.winner .nm{animation:glowpulse 2s ease-in-out infinite}
+  @keyframes glowpulse{0%,100%{text-shadow:0 0 12px rgba(200,150,30,.4)}50%{text-shadow:0 0 30px rgba(200,150,30,.95)}}
+  /* podium v2: mascots stand ON the blocks, name/score/accuracy sit INSIDE the blocks, clapping hands at the sides */
+  .plinks{gap:18px;margin-bottom:18px}
+  .pcol{width:240px;gap:0}
+  .block{flex-direction:column;justify-content:flex-start;gap:3px;padding:8px 10px 10px;text-align:center}
+  .block .medal{font-family:'Fraunces',serif;font-weight:900;font-size:40px;line-height:1}
+  .block .nm{font-family:'Fraunces',serif;font-weight:900;font-size:23px;line-height:1.12;color:var(--ink);text-shadow:none;animation:none}
+  .block .sc{font-family:'Fraunces',serif;font-weight:900;font-size:32px;line-height:1.05;color:var(--ink)}
+  .block .ac{font-size:11px;letter-spacing:.04em;color:rgba(26,20,16,.78);line-height:1.35}
+  .b1{height:max(27vh,196px)} .b2{height:max(22vh,168px)} .b3{height:max(18vh,146px)}
+  .rest{columns:3;column-gap:30px;width:min(820px,86vw);max-width:none;text-align:left;line-height:1.75;white-space:nowrap}
+  .dancer{height:clamp(96px,17vh,176px);width:auto;display:block;overflow:visible;margin-bottom:-3px;
+          opacity:0;animation:dIn .45s ease-out .95s forwards}
+  @keyframes dIn{from{opacity:0;transform:translateY(-30px) scale(.6)}to{opacity:1;transform:none}}
+  .dancer *{transform-box:fill-box}
+  .dancer .hop{transform-origin:50% 100%}
+  .dancer .flip{transform-origin:50% 50%}
+  .dancer .head{transform-origin:50% 90%}
+  .dancer .armL{transform-origin:85% 12%} .dancer .armR{transform-origin:15% 12%}
+  .dancer .legL,.dancer .legR{transform-origin:50% 0%}
+  .dancer .tail{transform-origin:10% 10%}
+  .dancer .shadow{transform-origin:50% 50%}
+  .dancer .spark{transform-origin:50% 50%;animation:dSpark 1.1s ease-in-out infinite}
+  .dancer .spark.s2{animation-delay:-.4s} .dancer .spark.s3{animation-delay:-.75s}
+  /* 1st: big squash-and-stretch jumps, arms up, turns round every two jumps */
+  .d1 .hop{animation:dJump .62s cubic-bezier(.3,0,.4,1) infinite}
+  .d1 .flip{animation:dFlip 2.48s steps(1) infinite}
+  .d1 .shadow{animation:dShadow .62s cubic-bezier(.3,0,.4,1) infinite}
+  .d1 .armL{animation:dCheerL .31s ease-in-out infinite alternate}
+  .d1 .armR{animation:dCheerR .31s ease-in-out infinite alternate}
+  .d1 .legL{animation:dTuckL .62s ease-in-out infinite} .d1 .legR{animation:dTuckR .62s ease-in-out infinite}
+  .d1 .tail{animation:dTail .31s ease-in-out infinite alternate}
+  .d1 .head{animation:dNod .62s ease-in-out infinite}
+  /* 2nd: side-to-side shuffle, arms pumping in turn */
+  .d2 .hop{animation:dShuffle .9s ease-in-out infinite}
+  .d2 .shadow{animation:dShadowX .9s ease-in-out infinite}
+  .d2 .armL{animation:dPumpL .45s ease-in-out infinite alternate}
+  .d2 .armR{animation:dPumpR .45s ease-in-out infinite alternate-reverse}
+  .d2 .legL{animation:dStepL .45s ease-in-out infinite alternate} .d2 .legR{animation:dStepR .45s ease-in-out infinite alternate-reverse}
+  .d2 .tail{animation:dTail .45s ease-in-out infinite alternate}
+  .d2 .head{animation:dTilt .9s ease-in-out infinite}
+  /* 3rd: bouncy wave */
+  .d3 .hop{animation:dBop .5s ease-in-out infinite alternate}
+  .d3 .shadow{animation:dShadowS .5s ease-in-out infinite alternate}
+  .d3 .armL{animation:dPumpL .5s ease-in-out infinite alternate}
+  .d3 .armR{animation:dWave .25s ease-in-out infinite alternate}
+  .d3 .legL{animation:dStepL .5s ease-in-out infinite alternate-reverse} .d3 .legR{animation:dStepR .5s ease-in-out infinite alternate}
+  .d3 .tail{animation:dTail .5s ease-in-out infinite alternate-reverse}
+  .d3 .head{animation:dTilt 1s ease-in-out infinite reverse}
+  @keyframes dJump{0%,100%{transform:translateY(0) scale(1.1,.88)}18%{transform:translateY(-6px) scale(.94,1.1)}50%{transform:translateY(-34px) scale(.97,1.05)}82%{transform:translateY(-4px) scale(.96,1.06)}}
+  @keyframes dFlip{0%,49.9%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+  @keyframes dShadow{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(.55);opacity:.22}}
+  @keyframes dShuffle{0%,100%{transform:translateX(-13px) rotate(-7deg) scale(1.03,.97)}25%,75%{transform:translateX(0) translateY(-9px) rotate(0) scale(.98,1.04)}50%{transform:translateX(13px) rotate(7deg) scale(1.03,.97)}}
+  @keyframes dShadowX{0%,100%{transform:translateX(-13px)}50%{transform:translateX(13px)}}
+  @keyframes dBop{from{transform:translateY(0) scale(1.07,.92)}to{transform:translateY(-15px) scale(.96,1.06)}}
+  @keyframes dShadowS{from{transform:scale(1);opacity:.5}to{transform:scale(.72);opacity:.3}}
+  @keyframes dCheerL{from{transform:rotate(128deg)}to{transform:rotate(168deg)}}
+  @keyframes dCheerR{from{transform:rotate(-128deg)}to{transform:rotate(-168deg)}}
+  @keyframes dPumpL{from{transform:rotate(10deg)}to{transform:rotate(150deg)}}
+  @keyframes dPumpR{from{transform:rotate(-10deg)}to{transform:rotate(-150deg)}}
+  @keyframes dWave{from{transform:rotate(-125deg)}to{transform:rotate(-170deg)}}
+  @keyframes dTuckL{0%,100%{transform:rotate(0)}50%{transform:rotate(28deg)}}
+  @keyframes dTuckR{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+  @keyframes dStepL{from{transform:rotate(-3deg)}to{transform:rotate(20deg)}}
+  @keyframes dStepR{from{transform:rotate(3deg)}to{transform:rotate(-20deg)}}
+  @keyframes dTail{from{transform:rotate(-24deg)}to{transform:rotate(30deg)}}
+  @keyframes dNod{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+  @keyframes dTilt{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  @keyframes dSpark{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(40deg);opacity:1}}
+  /* clapping hands: drawn (not emoji) so the fingertips always point at the podium */
+  .clapside{position:absolute;top:0;bottom:0;width:calc((100% - 840px)/2);display:grid;grid-template-columns:repeat(3,1fr);
+            align-content:space-evenly;justify-items:center;padding:30px 20px;pointer-events:none;overflow:hidden}
+  .clapside.l{left:0} .clapside.r{right:0}
+  .clapside svg{width:clamp(58px,6vw,112px);height:auto;overflow:visible;filter:drop-shadow(0 0 10px rgba(200,150,30,.3))}
+  .clapside.r svg{transform:scaleX(-1)}
+  .clapside svg *{transform-box:fill-box}
+  .clapside .hA{transform-origin:0% 50%;animation:clapA var(--d,.4s) ease-in infinite alternate;animation-delay:var(--dl,0s)}
+  .clapside .hB{transform-origin:0% 50%;animation:clapB var(--d,.4s) ease-in infinite alternate;animation-delay:var(--dl,0s)}
+  .clapside .zap{animation:clapZ var(--d,.4s) ease-in infinite alternate;animation-delay:var(--dl,0s)}
+  @keyframes clapA{from{transform:rotate(-24deg)}to{transform:rotate(-3deg)}}
+  @keyframes clapB{from{transform:rotate(24deg)}to{transform:rotate(3deg)}}
+  @keyframes clapZ{0%,70%{opacity:0}100%{opacity:1}}
+  @media (max-width:1180px){ .clapside{display:none} }
+  @media (prefers-reduced-motion:reduce){ .dancer *,.clapside svg *{animation:none!important} .dancer{opacity:1;animation:none} }
+  .podium h2,.podium .psub,.plinks,.podium .rest,.podbtns{position:relative;z-index:2}
+  .rest{font-size:13px;color:rgba(244,234,215,.7);text-align:center;line-height:1.9;max-width:660px}
+  .podbtns{display:flex;gap:10px;margin-top:22px}
+  .podbtns button{font-family:'Fraunces',serif;font-weight:900;font-size:14px;padding:10px 20px;
+                 border:2px solid var(--gold);border-radius:9px;background:transparent;color:var(--gold);cursor:pointer}

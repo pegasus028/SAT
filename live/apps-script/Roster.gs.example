@@ -1,0 +1,7 @@
+/* Copy this into a second script file called Roster.gs in the Apps Script project (NOT into the repo).
+   One label per student, written exactly as it should appear in the sign-in list. */
+var ROSTER = [
+  '1 Ploy',
+  '2 Fah',
+  'Guest#1', 'Guest#2', 'Guest#3'
+];
