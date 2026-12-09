@@ -32,3 +32,7 @@ Apps Script project "Live Vote backend" (id `1qTTLg-iyA_5JNB9fVjs3M6ta0VZp8fGJoc
 ## Rounds and timer (9 Dec 2026)
 - 16 rounds in `sets.js` (each has a `topic`). In the board lobby, tap a round to switch it on or off; "20-minute set" picks the list in `short`. The choice is saved in `state.pick` and the phones follow it. Rounds are renumbered on screen.
 - Every vote (read, fix, sabotage make and find) has a 30-second timer. Next skips the time left; at 0 the phones lock and the board moves on.
+
+## Individual play (9 Dec 2026)
+- No groups: each student plays alone. Sign-in is only from the class list served by `Roster.gs` in the Apps Script project (`var ROSTER = [...]`, ending Guest#1, Guest#2, Guest#3). Never put the list in this repo. If the list is empty the phone shows "The class list did not load" with a Try again button.
+- Board side panel: top 15 leaderboard. Podium: top 3 students, then places 4-15.

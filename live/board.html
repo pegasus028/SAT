@@ -21,7 +21,8 @@
   .stage{padding:26px 40px;overflow:auto}
   .side{background:#171c33;border-left:1px solid #2a3157;padding:18px;overflow:auto}
   .side h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:12px;color:var(--gold2)}
-  .lg{display:grid;grid-template-columns:84px 1fr 44px;align-items:center;gap:8px;margin:8px 0;font-size:15px}
+  .lg span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lg{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:8px;margin:8px 0;font-size:15px}
   .lg .bar{height:16px;border-radius:8px;background:#2a3157;overflow:hidden}
   .lg .bar i{display:block;height:100%;background:var(--gold2);border-radius:8px;transition:width .6s}
   .lg .n{text-align:right;font-weight:700}
@@ -81,23 +82,23 @@
 <div class="body">
   <div class="stage" id="stage"></div>
   <div class="timer" id="timer"></div>
-  <div class="side"><h3>Group league</h3><div id="league"></div>
-    <p class="tiny">Average points per student in each group, so a small group is not at a disadvantage.</p></div>
+  <div class="side"><h3>Leaderboard</h3><div id="league"></div>
+    <p class="tiny">Everyone plays on her own. Top 15 shown.</p></div>
 </div>
 <canvas id="confetti"></canvas>
 <div class="podium" id="podium">
   <div class="clapside l" id="clapL"></div>
   <div class="clapside r" id="clapR"></div>
   <h2>Final Standings</h2>
-  <div class="psub" id="psub">Group league</div>
+  <div class="psub" id="psub">Top scorers</div>
   <div class="plinks" id="plinks"></div>
   <div class="rest" id="rest"></div>
   <div class="podbtns"><button id="muteBtn">🔊 Mute crowd</button><button id="closePodium">Close</button></div>
 </div>
 <script src="qrcode.js?v=1.4.4"></script>
-<script src="config.js?v=2026-12-09d"></script>
-<script src="sets.js?v=2026-12-09d"></script>
-<script src="core.js?v=2026-12-09d"></script>
+<script src="config.js?v=2026-12-09e"></script>
+<script src="sets.js?v=2026-12-09e"></script>
+<script src="core.js?v=2026-12-09e"></script>
 <script src="podium.js?v=2026-12-09a"></script>
 <script>
 var API = window.API_URL || '';
@@ -207,8 +208,8 @@ function fixView(it, rev){
 function lobby(set){
   var qr = '';
   try { var q = qrcode(0, 'M'); q.addData(JOIN_URL); q.make(); qr = q.createSvgTag({cellSize:8, margin:0, scalable:true}); } catch (e) { qr = '<span style="color:#000">QR unavailable</span>'; }
-  var byCol = {}; students.forEach(function(s){ (byCol[s.col] = byCol[s.col] || []).push(s.name); });
-  var names = Object.keys(byCol).sort(function(a, b){ return a - b; }).map(function(c){ return '<div><b>Group ' + c + ' (' + byCol[c].length + ')</b><br>' + byCol[c].map(esc).join('<br>') + '</div>'; }).join('');
+  var names = students.map(function(s){ return s.name; }).sort(function(a, b){ return (parseInt(a) || 999) - (parseInt(b) || 999) || a.localeCompare(b); })
+    .map(function(n){ return '<div><b>' + esc(n) + '</b></div>'; }).join('');
   return '<div class="ctx">' + esc(set.sub) + '</div><div class="sent" style="margin-bottom:18px">' + esc(set.title) + '</div>' +
     '<div class="join"><div class="qr">' + qr + '</div><div><p class="q">Join on your phone or iPad</p><div class="url">' + esc(JOIN_URL.replace(/^https?:\/\//, '')) + '</div>' +
     '<p class="q" style="margin-top:20px">' + students.length + ' joined</p>' +
@@ -263,28 +264,24 @@ function sabRev(set){
       '<span class="pc" style="font-size:18px">Caught ' + caught + ' of ' + made + '</span></div></div>';
   }).join('') + '</div>';
 }
-function colTable(){
-  var set = set_(), cols = {};
-  students.forEach(function(s){ var sc = LIVE.score(set, withAssign(s), state.step || 0); var c = cols[s.col] = cols[s.col] || {col:s.col, n:0, pts:0, right:0, asked:0};
-    c.n++; c.pts += sc.pts; c.right += sc.right; c.asked += sc.asked; });
-  return Object.keys(cols).map(function(k){ var c = cols[k]; c.avg = Math.round(c.pts / c.n); c.acc = c.asked ? Math.round(c.right / c.asked * 100) : 0; return c; })
-    .sort(function(a, b){ return b.avg - a.avg || b.acc - a.acc; });
+function table(){
+  var set = set_();
+  return students.map(function(s){ var sc = LIVE.score(set, withAssign(s), state.step || 0);
+      return {name:s.name, pts:sc.pts, acc:sc.asked ? Math.round(sc.right / sc.asked * 100) : 0}; })
+    .sort(function(a, b){ return b.pts - a.pts || b.acc - a.acc || a.name.localeCompare(b.name); });
 }
 function league(){
-  var t = colTable(), max = Math.max(1, Math.max.apply(null, t.map(function(c){ return c.avg; }).concat([1])));
-  $('league').innerHTML = t.length ? t.map(function(c){ return '<div class="lg"><span>Group ' + c.col + ' <small style="color:var(--mute)">(' + c.n + ')</small></span><span class="bar"><i style="width:' + (c.avg / max * 100) + '%"></i></span><span class="n">' + c.avg + '</span></div>'; }).join('')
-    : '<p class="tiny">Groups appear as students join.</p>';
+  var t = table().slice(0, 15), max = Math.max(1, t.length ? t[0].pts : 1);
+  $('league').innerHTML = t.length ? t.map(function(c, i){ return '<div class="lg"><span>' + (i + 1) + '. ' + esc(c.name) + '</span><span class="bar"><i style="width:' + (c.pts / max * 100) + '%"></i></span><span class="n">' + c.pts + '</span></div>'; }).join('')
+    : '<p class="tiny">Names appear as students join.</p>';
 }
 function showPodium2(){
-  var t = colTable(); if (!t.length) return;
+  var t = table(); if (!t.length) return;
   var order = [1, 0, 2], cls = ['b2', 'b1', 'b3'], medal = ['2', '1', '3'];
   $('plinks').innerHTML = order.map(function(idx, pos){ var c = t[idx]; if (!c) return '';
     return '<div class="pcol' + (idx === 0 ? ' winner' : '') + '">' + dancerSVG(idx + 1) + '<div class="block ' + cls[pos] + '"><div class="medal">' + medal[pos] + '</div>' +
-      '<div class="nm">Group ' + c.col + '</div><div class="sc">' + c.avg + '</div><div class="ac">avg pts · ' + c.acc + '% right · ' + c.n + ' students</div></div></div>'; }).join('');
-  var set = set_(), top = students.map(function(s){ return {name:s.name, sc:LIVE.score(set, withAssign(s), state.step || 0)}; })
-    .sort(function(a, b){ return b.sc.pts - a.sc.pts; }).slice(0, 9);
-  $('rest').innerHTML = '<b style="color:var(--gold2)">Top scorers</b><br>' + top.map(function(x, i){ return (i + 1) + '. ' + esc(x.name) + ' · ' + x.sc.pts + ' pts'; }).join('<br>') +
-    (t.length > 3 ? '<br><br>' + t.slice(3).map(function(c, i){ return (i + 4) + '. Group ' + c.col + ' · ' + c.avg; }).join('<br>') : '');
+      '<div class="nm">' + esc(c.name) + '</div><div class="sc">' + c.pts + '</div><div class="ac">points · ' + c.acc + '% right</div></div></div>'; }).join('');
+  $('rest').innerHTML = t.length > 3 ? t.slice(3, 15).map(function(c, i){ return (i + 4) + '. ' + esc(c.name) + ' · ' + c.pts; }).join('<br>') : '';
   fillClaps(); $('podium').classList.add('show'); stopMusic(); startConfetti(); startCrowd();
 }
 function hidePodium2(){ $('podium').classList.remove('show'); stopConfetti(); stopCrowd(); }
