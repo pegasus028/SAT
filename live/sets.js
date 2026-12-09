@@ -144,7 +144,8 @@ window.LIVE_SETS = [{
                        'Ploy loves her new kitten she, buys it a toy every week.'],
              why: 'Two complete sentences meet, so join them with a semicolon or a full stop. A comma alone is not enough.' } }
   ],
-  sabotage: {
+  /* Sabotage switched off (Chris, 9 Dec 2026). Rename back to "sabotage" to bring it back. */
+  sabotageOff: {
     clean: 'Ploy has lived in Bangkok since 2020; her two cats are even lazier than she is.',
     breaks: {
       J: { routine: 'Join', how: 'Change the semicolon to a comma',

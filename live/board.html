@@ -67,7 +67,7 @@
 </style>
 <link rel="stylesheet" href="podium.css?v=2026-12-09a">
 <script>/* always load the newest page: compare with version.json (never cached) */
-(function(){ var V = '2026-12-09f';
+(function(){ var V = '2026-12-09g';
   fetch('version.json?_=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     if (j && j.v && j.v !== V && sessionStorage.getItem('lv-reloaded') !== j.v) { sessionStorage.setItem('lv-reloaded', j.v);
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.href); } }).catch(function(){}); })();</script>
@@ -101,9 +101,9 @@
   <div class="podbtns"><button id="muteBtn">🔊 Mute crowd</button><button id="closePodium">Close</button></div>
 </div>
 <script src="qrcode.js?v=1.4.4"></script>
-<script src="config.js?v=2026-12-09f"></script>
-<script src="sets.js?v=2026-12-09f"></script>
-<script src="core.js?v=2026-12-09f"></script>
+<script src="config.js?v=2026-12-09g"></script>
+<script src="sets.js?v=2026-12-09g"></script>
+<script src="core.js?v=2026-12-09g"></script>
 <script src="podium.js?v=2026-12-09a"></script>
 <script>
 var API = window.API_URL || '';
@@ -116,7 +116,7 @@ var SET_ID = (new URLSearchParams(location.search)).get('set') || 'dsrst';
 var state = {step:0, set:SET_ID}, students = [], localUntil = 0, lastDraw = '', offset = 0;
 var VOTE_SECS = 30, TIMED = ['read', 'fix', 'sabMake', 'sabFind'];
 function srvNow(){ return Date.now() + offset; }
-var JOIN_URL = new URL('./?v=2026-12-09f', location.href).href;
+var JOIN_URL = new URL('./?v=2026-12-09g', location.href).href;
 
 function set_(){ return LIVE.set(state.set || SET_ID, state.pick); }
 function steps(){ return LIVE.steps(set_()); }

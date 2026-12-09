@@ -40,6 +40,8 @@
   .cols button.sel{border-color:var(--gold)}
   .go{display:block;width:100%;background:var(--gold);color:#1a1410;font-weight:700;font-size:20px;border-radius:14px;padding:16px;margin-top:18px}
   .go:disabled{opacity:.4}
+  .go.alt{background:transparent;color:var(--gold);border:2px solid var(--gold)}
+  .big.right{border-color:var(--green)} .big.wrong{border-color:var(--red);opacity:.85}
   .words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
   .words button{background:#2a3154;border-radius:10px;padding:10px 12px;font-size:19px;border:3px solid transparent}
   .words button.sel{border-color:var(--gold);background:#3a3550}
@@ -58,7 +60,7 @@
   .clock.warn{background:var(--red);color:#fff} .clock.up{background:#39406a;color:var(--ink);font-size:18px;padding:10px}
 </style>
 <script>/* always load the newest page: compare with version.json (never cached) */
-(function(){ var V = '2026-12-09f';
+(function(){ var V = '2026-12-09g';
   fetch('version.json?_=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     if (j && j.v && j.v !== V && sessionStorage.getItem('lv-reloaded') !== j.v) { sessionStorage.setItem('lv-reloaded', j.v);
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.href); } }).catch(function(){}); })();</script>
@@ -66,9 +68,9 @@
 <body>
 <header><b>Live Vote</b><span id="who"></span></header>
 <main id="app"><div class="wait"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></main>
-<script src="config.js?v=2026-12-09f"></script>
-<script src="sets.js?v=2026-12-09f"></script>
-<script src="core.js?v=2026-12-09f"></script>
+<script src="config.js?v=2026-12-09g"></script>
+<script src="sets.js?v=2026-12-09g"></script>
+<script src="core.js?v=2026-12-09g"></script>
 <script>
 var KEY = 'livevote-v1';
 var API = window.API_URL || '';
@@ -90,7 +92,9 @@ async function signIn(){
   var html = '<h1>Join the class game</h1><p class="mute">Pick your name from the class list. You play on your own.</p>';
   html += '<h2>Your name</h2><div id="nameBox"><p class="mute">Loading the class list…</p></div>';
   html += '<button class="go" id="join" disabled>Join</button><div id="err"></div>';
+  html += '<button class="go alt" id="soloBtn">Solo practice</button><p class="mute" style="text-align:center">Practise every round at your own pace. Not part of the class game.</p>';
   $('app').innerHTML = html;
+  $('soloBtn').onclick = function(){ solo.start(); };
   var pick = {name:'', col:1};
   function ready(){ $('join').disabled = !pick.name; }
   try { if (!roster || !roster.length) { var r = await get('action=roster'); roster = (r && r.roster) || []; } } catch (e) { roster = []; }
@@ -231,8 +235,49 @@ function wire(set, it){
 function tick(){ var c = document.getElementById('clock'); if (!c) return; var l = left();
   if (l === null) { c.style.display = 'none'; return; }
   if (l > 0) { c.textContent = l + 's left'; c.className = 'clock' + (l <= 5 ? ' warn' : ''); } else { c.textContent = "Time's up! Votes are locked."; c.className = 'clock up'; if (lastRender.indexOf('true]') < 0) { lastRender = ''; render(); } } }
+
+/* ---------- solo practice: every round, own pace, instant feedback, never touches the board ---------- */
+var solo = (function(){
+  var set, i, phase, pts, right, asked, missed, pickR, pickF;
+  function start(){ set = LIVE.set('dsrst'); i = 0; phase = 'read'; pts = 0; right = 0; asked = 0; missed = []; pickR = null; pickF = null;
+    if (!set.items[0].read) phase = 'fix'; draw(); }
+  function head(){ $('who').innerHTML = 'Solo practice · <a href="#" id="soloOut">exit</a>';
+    $('soloOut').onclick = function(e){ e.preventDefault(); location.href = location.pathname; }; }
+  function card(it){ return '<div class="card"><div class="ctx">' + esc(it.label) + ' · ' + esc(it.context) + '</div><div class="sent">“' + esc(it.text) + '”</div></div>'; }
+  function draw(){
+    head(); window.scrollTo(0, 0);
+    if (i >= set.items.length) return end();
+    var it = set.items[i], n = set.items.length, h = '<p class="mute">' + (i + 1) + ' of ' + n + ' · ' + esc(it.topic || '') + ' · ' + pts + ' pts</p>' + card(it);
+    if (phase === 'read') {
+      h += '<p class="q">' + esc(it.read.q) + '</p><div class="two">' + ['L', 'R'].map(function(k){
+        var c = pickR === null ? '' : (k === it.read.answer ? ' right' : (k === pickR ? ' wrong' : ''));
+        return '<button class="big' + c + '" data-sr="' + k + '"' + (pickR !== null ? ' disabled' : '') + '><span class="hand">' + (k === 'L' ? '◀ Left' : 'Right ▶') + '</span>' + esc(it.read[k]) + '</button>'; }).join('') + '</div>';
+      if (pickR !== null) h += fb(pickR === it.read.answer, 5, it.read.note) + '<button class="go" id="sNext">Now fix it ▶</button>';
+    } else {
+      h += '<p class="q">' + esc(it.fix.q) + '</p>' + it.fix.options.map(function(o, j){
+        var c = pickF === null ? '' : (j === it.fix.answer ? ' right' : (j === pickF ? ' wrong' : ''));
+        return '<button class="big' + c + '" data-sf="' + j + '"' + (pickF !== null ? ' disabled' : '') + '><span class="tag">' + 'ABC'[j] + '</span>' + esc(o) + '</button>'; }).join('');
+      if (pickF !== null) h += fb(pickF === it.fix.answer, it.bonus ? 20 : 10, it.fix.why, it.fix.routine) + '<button class="go" id="sNext">' + (i + 1 < n ? 'Next round ▶' : 'See my score ▶') + '</button>';
+    }
+    $('app').innerHTML = h;
+    document.querySelectorAll('[data-sr]').forEach(function(b){ b.onclick = function(){ pickR = b.dataset.sr; asked++; if (pickR === it.read.answer) { pts += 5; right++; } else note(it); draw(); }; });
+    document.querySelectorAll('[data-sf]').forEach(function(b){ b.onclick = function(){ pickF = +b.dataset.sf; asked++; if (pickF === it.fix.answer) { pts += it.bonus ? 20 : 10; right++; } else note(it); draw(); }; });
+    var nx = $('sNext'); if (nx) nx.onclick = function(){ if (phase === 'read') { phase = 'fix'; } else { i++; pickR = null; pickF = null; phase = (set.items[i] && set.items[i].read) ? 'read' : 'fix'; } draw(); };
+  }
+  function note(it){ if (missed.indexOf(it.topic) < 0) missed.push(it.topic); }
+  function fb(ok, p, why, routine){ return '<div class="card"><div class="res ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Right! +' + p : 'Not this time') + '</div>' +
+    (routine ? '<span class="chip">' + esc(routine) + '</span>' : '') + '<p>' + esc(why) + '</p></div>'; }
+  function end(){
+    var h = '<div class="card" style="text-align:center"><p class="mute">Solo practice score</p><div class="pts">' + pts + '</div><p>' + right + ' of ' + asked + ' right</p></div>';
+    h += missed.length ? '<div class="card"><b>Look again at:</b><br>' + missed.map(esc).join('<br>') + '</div>' : '<div class="card"><b>Perfect run!</b> Every answer right.</div>';
+    h += '<button class="go" id="sAgain">Practise again</button><button class="go alt" id="sClass">Join the class game</button>';
+    $('app').innerHTML = h; $('sAgain').onclick = start; $('sClass').onclick = function(){ location.href = location.pathname; };
+  }
+  return {start:start};
+})();
 setInterval(tick, 300);
-if (!apiReady()) $('app').innerHTML = '<div class="card"><h1>Not set up yet</h1><p>The teacher still needs to connect the backend.</p></div>';
+if (/[?&]solo\b/.test(location.search)) solo.start();
+else if (!apiReady()) $('app').innerHTML = '<div class="card"><h1>Not set up yet</h1><p>The teacher still needs to connect the backend.</p></div>';
 else if (S.name) { render(); poll(); } else signIn();
 </script>
 </body>

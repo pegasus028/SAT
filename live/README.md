@@ -36,3 +36,7 @@ Apps Script project "Live Vote backend" (id `1qTTLg-iyA_5JNB9fVjs3M6ta0VZp8fGJoc
 ## Individual play (9 Dec 2026)
 - No groups: each student plays alone. Sign-in is only from the class list served by `Roster.gs` in the Apps Script project (`var ROSTER = [...]`, ending Guest#1, Guest#2, Guest#3). Never put the list in this repo. If the list is empty the phone shows "The class list did not load" with a Try again button.
 - Board side panel: top 15 leaderboard. Podium: top 3 students, then places 4-15.
+
+## Sabotage off, Solo practice (9 Dec 2026)
+- Sabotage is switched off (`sabotageOff` in sets.js; rename to `sabotage` to bring it back).
+- Solo practice: button on the sign-in screen, or link `index.html?solo`. All rounds in order, own pace, instant feedback and points, "Look again at" list at the end. Sends nothing to the backend and never appears on the board.
