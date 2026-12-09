@@ -1,5 +1,5 @@
 /* Live Vote backend: Apps Script web app (Execute as: Me, Who has access: Anyone).
-   Class list: a second, private script file Roster.gs defines ROSTER (array of sign-in labels such as "5 Ploy").
+   Class list: a second, private script file Roster.gs defines ROSTER (array of nicknames, then Guest#1-3).
    It is never put in the public repo. Without it, students type a nickname.
    No Sheet: one Script Property per student (V:<name>), plus 'state' (written only by the board) and 'epoch'.
    Students send their whole record after each answer, so 30 phones never queue on a lock. */
