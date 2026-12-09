@@ -25,3 +25,6 @@ Literal-meaning vote 5, fix 10 (bonus items 20), Sabotage: 5 for making one, 5 f
 
 ## Reset
 Reset on the board deletes every student and vote and sends phones back to the waiting screen.
+
+## Backend
+Apps Script project "Live Vote backend" (id `1qTTLg-iyA_5JNB9fVjs3M6ta0VZp8fGJoczjxpUYmuXeq61Ktde_Qfoz`), one web-app deployment (Version 1, 9 Dec 2026), Execute as Me, access Anyone. To update: paste the new `Code.gs`, Save, Deploy → Manage deployments → pencil → New version (never New deployment, which changes the URL).
