@@ -28,3 +28,7 @@ Reset on the board deletes every student and vote and sends phones back to the w
 
 ## Backend
 Apps Script project "Live Vote backend" (id `1qTTLg-iyA_5JNB9fVjs3M6ta0VZp8fGJoczjxpUYmuXeq61Ktde_Qfoz`), one web-app deployment (Version 1, 9 Dec 2026), Execute as Me, access Anyone. To update: paste the new `Code.gs`, Save, Deploy → Manage deployments → pencil → New version (never New deployment, which changes the URL).
+
+## Rounds and timer (9 Dec 2026)
+- 16 rounds in `sets.js` (each has a `topic`). In the board lobby, tap a round to switch it on or off; "20-minute set" picks the list in `short`. The choice is saved in `state.pick` and the phones follow it. Rounds are renumbered on screen.
+- Every vote (read, fix, sabotage make and find) has a 30-second timer. Next skips the time left; at 0 the phones lock and the board moves on.

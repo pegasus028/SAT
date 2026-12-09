@@ -38,5 +38,10 @@
     return {pts:pts, right:right, asked:asked};
   }
   window.LIVE = {steps:steps, score:score, words:words, wrongIndex:wrongIndex,
-    set:function(id){ var L = window.LIVE_SETS; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return L[0]; }};
+    full:function(id){ var L = window.LIVE_SETS; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return L[0]; },
+    /* pick = the item ids the teacher switched on in the lobby (null = all). Rounds are renumbered. */
+    set:function(id, pick){ var f = window.LIVE.full(id), n = 0;
+      var items = f.items.filter(function(it){ return !pick || pick.indexOf(it.id) >= 0; }).map(function(it){
+        var c = Object.assign({}, it); if (!it.bonus && it.id !== 'w') c.label = 'Round ' + (++n); return c; });
+      return Object.assign({}, f, {items:items}); }};
 })();

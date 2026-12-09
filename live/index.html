@@ -54,14 +54,16 @@
   .pts{font-family:'Fraunces',serif;font-size:56px;color:var(--gold);font-weight:900}
   .warn{background:#5a2a20;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
   a{color:var(--gold)}
+  .clock{position:sticky;top:0;z-index:3;text-align:center;font-family:'Fraunces',serif;font-weight:900;font-size:26px;background:var(--gold);color:#1a1410;border-radius:12px;padding:6px;margin-bottom:6px}
+  .clock.warn{background:var(--red);color:#fff} .clock.up{background:#39406a;color:var(--ink);font-size:18px;padding:10px}
 </style>
 </head>
 <body>
 <header><b>Live Vote</b><span id="who"></span></header>
 <main id="app"><div class="wait"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></main>
-<script src="config.js?v=2026-12-09b"></script>
-<script src="sets.js?v=2026-12-09b"></script>
-<script src="core.js?v=2026-12-09a"></script>
+<script src="config.js?v=2026-12-09d"></script>
+<script src="sets.js?v=2026-12-09d"></script>
+<script src="core.js?v=2026-12-09d"></script>
 <script>
 var KEY = 'livevote-v1';
 var API = window.API_URL || '';
@@ -70,7 +72,9 @@ var S = load();
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 S.votes = S.votes || {}; S.sab = S.sab || {};
-var state = null, epoch = null, lastRender = '', roster = null, pending = false;
+var state = null, epoch = null, lastRender = '', roster = null, pending = false, offset = 0;
+function left(){ return state && state.ends ? Math.ceil((state.ends - (Date.now() + offset)) / 1000) : null; }
+function locked(){ var l = left(); return l !== null && l <= 0; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function $(id){ return document.getElementById(id); }
 async function get(params){ var r = await fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + params + '&_=' + Date.now()); return r.json(); }
@@ -78,9 +82,9 @@ async function post(body){ var r = await fetch(API, {method:'POST', headers:{'Co
 
 /* ---------- sign in ---------- */
 async function signIn(){
-  var html = '<h1>Join the class game</h1><p class="mute">Pick your name, then your column.</p>';
+  var html = '<h1>Join the class game</h1><p class="mute">Pick your name, then your group.</p>';
   html += '<h2>Your name</h2><div id="nameBox"><p class="mute">Loading the class list…</p></div>';
-  html += '<h2>Your column</h2><p class="mute">The column of desks you sit in. Your teacher will tell you the numbers.</p><div class="cols" id="cols"></div>';
+  html += '<h2>Your group</h2><p class="mute">Your teacher will tell you your group number.</p><div class="cols" id="cols"></div>';
   html += '<button class="go" id="join" disabled>Join</button><div id="err"></div>';
   $('app').innerHTML = html;
   var cols = ''; for (var c = 1; c <= 8; c++) cols += '<button data-c="' + c + '">' + c + '</button>';
@@ -128,6 +132,7 @@ async function poll(){
     var r = await get('action=state');
     if (r && r.ok) {
       if (S.epoch && String(r.epoch) !== String(S.epoch)) restart(r.epoch);
+      if (r.now) offset = r.now - Date.now();
       S.epoch = r.epoch; state = r.state; render();
     }
   } catch (e) {}
@@ -135,14 +140,14 @@ async function poll(){
 }
 
 /* ---------- screens ---------- */
-function set_(){ return LIVE.set((state && state.set) || 'dsrst'); }
+function set_(){ return LIVE.set((state && state.set) || 'dsrst', state && state.pick); }
 function myAssign(){ var a = state && state.assign; return a ? a[S.name.toLowerCase()] : null; }
 function render(){
   if (!S.name) return;
-  $('who').innerHTML = esc(S.name) + ' · Column ' + S.col + ' · <a href="#" id="out">switch</a>';
+  $('who').innerHTML = esc(S.name) + ' · Group ' + S.col + ' · <a href="#" id="out">switch</a>';
   $('out').onclick = function(e){ e.preventDefault(); if (confirm('Sign out on this device?')) { localStorage.removeItem(KEY); location.reload(); } };
   var set = set_(), steps = LIVE.steps(set), st = steps[Math.min((state && state.step) || 0, steps.length - 1)];
-  var keyR = JSON.stringify([state && state.step, state && state.set, S.votes, S.sab, myAssign() && myAssign().code, S.epoch]);
+  var keyR = JSON.stringify([state && state.step, state && state.set, state && state.pick, S.votes, S.sab, myAssign() && myAssign().code, S.epoch, locked()]);
   if (keyR === lastRender) return; lastRender = keyR;
   var it = st.i !== undefined ? set.items[st.i] : null, h = '';
   if (st.kind === 'lobby') h = waitCard("You're in! Waiting for your teacher to start.");
@@ -170,10 +175,13 @@ function render(){
   else if (st.kind === 'sabRev') h = sabRev(set);
   else if (st.kind === 'final') {
     var me = Object.assign({}, S, {assign:myAssign()}), sc = LIVE.score(set, me);
-    h = '<div class="card" style="text-align:center"><p class="mute">Your score</p><div class="pts">' + sc.pts + '</div><p>' + sc.right + ' of ' + sc.asked + ' right</p><p class="mute" style="margin-top:10px">Look at the board for the column podium.</p></div>';
+    h = '<div class="card" style="text-align:center"><p class="mute">Your score</p><div class="pts">' + sc.pts + '</div><p>' + sc.right + ' of ' + sc.asked + ' right</p><p class="mute" style="margin-top:10px">Look at the board for the group podium.</p></div>';
   }
+  if (['read', 'fix', 'sabMake', 'sabFind'].indexOf(st.kind) >= 0 && state && state.ends) h = '<div class="clock' + (locked() ? ' up' : '') + '" id="clock"></div>' + h;
   $('app').innerHTML = h;
-  wire(set, it);
+  if (locked()) { document.querySelectorAll('[data-read],[data-fix],[data-code],[data-tap],[data-find]').forEach(function(b){ b.disabled = true; }); }
+  else wire(set, it);
+  tick();
 }
 function waitCard(t){ return '<div class="card wait"><p style="font-size:20px;margin-bottom:14px">' + t + '</p><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>'; }
 function sentence(it, faded){ return '<div class="card"' + (faded ? ' style="opacity:.8"' : '') + '><div class="ctx">' + esc(it.label) + ' · ' + esc(it.context) + '</div><div class="sent">“' + esc(it.text) + '”</div></div>'; }
@@ -220,6 +228,10 @@ function wire(set, it){
   document.querySelectorAll('[data-find]').forEach(function(b){ b.onclick = function(){ S.sab.find = b.dataset.find; send(); render(); }; });
 }
 
+function tick(){ var c = document.getElementById('clock'); if (!c) return; var l = left();
+  if (l === null) { c.style.display = 'none'; return; }
+  if (l > 0) { c.textContent = l + 's left'; c.className = 'clock' + (l <= 5 ? ' warn' : ''); } else { c.textContent = "Time's up! Votes are locked."; c.className = 'clock up'; if (lastRender.indexOf('true]') < 0) { lastRender = ''; render(); } } }
+setInterval(tick, 300);
 if (!apiReady()) $('app').innerHTML = '<div class="card"><h1>Not set up yet</h1><p>The teacher still needs to connect the backend.</p></div>';
 else if (S.name) { render(); poll(); } else signIn();
 </script>
