@@ -39,9 +39,19 @@
   }
   window.LIVE = {steps:steps, score:score, words:words, wrongIndex:wrongIndex,
     full:function(id){ var L = window.LIVE_SETS; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return L[0]; },
-    /* pick = the item ids the teacher switched on in the lobby (null = all). Rounds are renumbered. */
-    set:function(id, pick){ var f = window.LIVE.full(id), n = 0;
-      var items = f.items.filter(function(it){ return !pick || pick.indexOf(it.id) >= 0; }).map(function(it){
-        var c = Object.assign({}, it); if (!it.bonus && it.id !== 'w') c.label = 'Round ' + (++n); return c; });
-      return Object.assign({}, f, {items:items}); }};
+    /* pick = ordered item ids for this play (null = all, bank order). Bonus always last. Rounds are renumbered. */
+    set:function(id, pick){ var f = window.LIVE.full(id), n = 0, by = {};
+      f.items.forEach(function(it){ by[it.id] = it; });
+      var list = pick ? pick.map(function(k){ return by[k]; }).filter(Boolean) : f.items.slice();
+      list = list.filter(function(it){ return !it.bonus; }).concat(list.filter(function(it){ return it.bonus; }));
+      var items = list.map(function(it){ var c = Object.assign({}, it); if (!it.bonus) c.label = 'Round ' + (++n); return c; });
+      return Object.assign({}, f, {items:items}); },
+    shuffle:function(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; },
+    /* a fresh random play: n rounds (or all) spread across the chosen categories, shuffled, bonus last */
+    randomPick:function(id, n, cats){ var f = window.LIVE.full(id), L = window.LIVE;
+      var pool = f.items.filter(function(it){ return !it.bonus && (!cats || cats.indexOf(it.cat) >= 0); });
+      var groups = {}; L.shuffle(pool).forEach(function(it){ (groups[it.cat] = groups[it.cat] || []).push(it.id); });
+      var keys = L.shuffle(Object.keys(groups)), out = [], want = (n === 'all' || !n) ? pool.length : Math.min(n, pool.length);
+      while (out.length < want) keys.forEach(function(k){ if (out.length < want && groups[k].length) out.push(groups[k].shift()); });
+      return L.shuffle(out).concat(f.items.filter(function(it){ return it.bonus; }).map(function(it){ return it.id; })); }};
 })();

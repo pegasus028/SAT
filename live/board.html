@@ -68,7 +68,7 @@
 </style>
 <link rel="stylesheet" href="podium.css?v=2026-12-09a">
 <script>/* always load the newest page: compare with version.json (never cached) */
-(function(){ var V = '2026-12-09h';
+(function(){ var V = '2026-12-10a';
   fetch('version.json?_=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     if (j && j.v && j.v !== V && sessionStorage.getItem('lv-reloaded') !== j.v) { sessionStorage.setItem('lv-reloaded', j.v);
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.href); } }).catch(function(){}); })();</script>
@@ -102,9 +102,9 @@
   <div class="podbtns"><button id="muteBtn">🔊 Mute crowd</button><button id="closePodium">Close</button></div>
 </div>
 <script src="qrcode.js?v=1.4.4"></script>
-<script src="config.js?v=2026-12-09h"></script>
-<script src="sets.js?v=2026-12-09h"></script>
-<script src="core.js?v=2026-12-09h"></script>
+<script src="config.js?v=2026-12-10a"></script>
+<script src="sets.js?v=2026-12-10a"></script>
+<script src="core.js?v=2026-12-10a"></script>
 <script src="podium.js?v=2026-12-09a"></script>
 <script>
 var API = window.API_URL || '';
@@ -117,7 +117,7 @@ var SET_ID = (new URLSearchParams(location.search)).get('set') || 'dsrst';
 var state = {step:0, set:SET_ID}, students = [], localUntil = 0, lastDraw = '', offset = 0;
 var VOTE_SECS = 30, TIMED = ['read', 'fix', 'sabMake', 'sabFind'];
 function srvNow(){ return Date.now() + offset; }
-var JOIN_URL = new URL('./?v=2026-12-09h', location.href).href;
+var JOIN_URL = new URL('./?v=2026-12-10a', location.href).href;
 
 function set_(){ return LIVE.set(state.set || SET_ID, state.pick); }
 function steps(){ return LIVE.steps(set_()); }
@@ -140,7 +140,9 @@ async function poll(){
 }
 async function go(step){
   var S = steps(); step = Math.max(0, Math.min(step, S.length - 1));
-  var ns = {set:state.set || SET_ID, step:step, assign:state.assign || null, pick:state.pick || null};
+  var ns = {set:state.set || SET_ID, step:step, assign:state.assign || null, pick:state.pick || null, n:state.n || 10, cats:state.cats || null};
+  /* draw this play's questions and order as the game leaves the lobby */
+  if (step > 0 && !ns.pick) { ns.pick = LIVE.randomPick(ns.set, ns.n, ns.cats); S = LIVE.steps(LIVE.set(ns.set, ns.pick)); step = Math.min(step, S.length - 1); }
   if (S[step].kind === 'sabFind' && S[state.step] && S[state.step].kind !== 'sabFind') ns.assign = makeAssign();
   if (S[step].kind === 'sabMake') ns.assign = null;
   if (TIMED.indexOf(S[step].kind) >= 0) ns.ends = srvNow() + VOTE_SECS * 1000;
@@ -222,31 +224,31 @@ function lobby(set){
     '</div></div>' + roundPicker() +
     '<div class="names">' + names + '</div>';
 }
-/* Lobby only: the teacher taps rounds on or off to fit the lesson. Phones follow state.pick. */
+/* Lobby only: how many rounds and which topics. The questions and their order are drawn at random when the game starts. */
+var CATS = ['Punctuation', 'Agreement', 'Modifiers', 'Apostrophes & more'];
 function roundPicker(){
-  var f = LIVE.full(state.set || SET_ID), pick = state.pick, mins = 0;
-  var chips = f.items.map(function(it){ var on = !pick || pick.indexOf(it.id) >= 0;
-    if (on) mins += (it.read ? 2.2 : 1.4);
-    var name = it.bonus ? 'Bonus' : it.id === 'w' ? 'Warm-up' : it.topic;
-    return '<button class="rp' + (on ? ' on' : '') + '" data-rp="' + it.id + '">' + esc(name) + '</button>'; }).join('');
-  if (f.sabotage) mins += 3.5;
-  return '<div class="picker"><p class="q" style="font-size:18px">Rounds today (tap to switch on or off) · about <b>' + Math.round(mins) + ' min</b></p><div class="rps">' + chips +
-    '</div><div class="rps" style="margin-top:6px"><button class="rp mini" data-rpall="1">All</button><button class="rp mini" data-rp20="1">20-minute set</button></div></div>';
+  var f = LIVE.full(state.set || SET_ID), n = state.n || 10, cats = state.cats || CATS;
+  var pool = f.items.filter(function(it){ return !it.bonus && cats.indexOf(it.cat) >= 0; });
+  var k = n === 'all' ? pool.length : Math.min(n, pool.length), avg = 0;
+  pool.forEach(function(it){ avg += it.read ? 2.2 : 1.4; }); avg = pool.length ? avg / pool.length : 1.8;
+  var mins = Math.round(k * avg + 1.4);
+  var catBtns = CATS.map(function(c){ var m = f.items.filter(function(it){ return !it.bonus && it.cat === c; }).length;
+    return '<button class="rp' + (cats.indexOf(c) >= 0 ? ' on' : '') + '" data-rpcat="' + esc(c) + '">' + esc(c) + ' (' + m + ')</button>'; }).join('');
+  var nBtns = [6, 10, 16, 'all'].map(function(v){ return '<button class="rp mini' + (String(v) === String(n) ? ' on' : '') + '" data-rpn="' + v + '">' + (v === 'all' ? 'All' : v) + '</button>'; }).join('');
+  return '<div class="picker"><p class="q" style="font-size:18px">Rounds today: <b>' + k + '</b> + Bonus, random order · about <b>' + mins + ' min</b></p>' +
+    '<div class="rps">' + nBtns + '</div><div class="rps" style="margin-top:8px">' + catBtns + '</div>' +
+    '<p class="tiny" style="color:var(--mute);margin-top:6px">New random questions and order every play. 10 rounds ≈ 20 minutes.</p></div>';
 }
-function setPick(p){
-  var all = LIVE.full(state.set || SET_ID).items.map(function(it){ return it.id; });
-  if (p && p.length === all.length) p = null;
-  state = Object.assign({}, state, {pick:p, step:0}); localUntil = Date.now() + 6000; lastDraw = ''; draw();
+function setChoice(ch){
+  state = Object.assign({}, state, ch, {pick:null, step:0}); localUntil = Date.now() + 6000; lastDraw = ''; draw();
   post({action:'state', state:state}).catch(function(){ $('status').textContent = 'Could not send. Tap again.'; });
 }
 document.addEventListener('click', function(e){
-  var b = e.target.closest && e.target.closest('[data-rp],[data-rpall],[data-rp20]'); if (!b || (state.step || 0) !== 0) return;
-  var f = LIVE.full(state.set || SET_ID), all = f.items.map(function(it){ return it.id; });
-  if (b.dataset.rpall) return setPick(null);
-  if (b.dataset.rp20) return setPick(f.short || null);
-  var cur = (state.pick || all).slice(), id = b.dataset.rp, k = cur.indexOf(id);
-  if (k >= 0) { if (cur.length > 1) cur.splice(k, 1); } else cur.push(id);
-  setPick(all.filter(function(x){ return cur.indexOf(x) >= 0; }));
+  var b = e.target.closest && e.target.closest('[data-rpn],[data-rpcat]'); if (!b || (state.step || 0) !== 0) return;
+  if (b.dataset.rpn) return setChoice({n:b.dataset.rpn === 'all' ? 'all' : +b.dataset.rpn});
+  var cats = (state.cats || CATS).slice(), c = b.dataset.rpcat, k = cats.indexOf(c);
+  if (k >= 0) { if (cats.length > 1) cats.splice(k, 1); } else cats.push(c);
+  setChoice({cats:CATS.filter(function(x){ return cats.indexOf(x) >= 0; })});
 });
 function sabMake(set){
   var sb = set.sabotage, made = students.filter(function(s){ return s.sab && s.sab.code; }).length;

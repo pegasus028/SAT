@@ -40,3 +40,8 @@ Apps Script project "Live Vote backend" (id `1qTTLg-iyA_5JNB9fVjs3M6ta0VZp8fGJoc
 ## Sabotage off, Solo practice (9 Dec 2026)
 - Sabotage is switched off (`sabotageOff` in sets.js; rename to `sabotage` to bring it back).
 - Solo practice: button on the sign-in screen, or link `index.html?solo`. All rounds in order, own pace, instant feedback and points, "Look again at" list at the end. Sends nothing to the backend and never appears on the board.
+
+## 50 questions, random order (10 Dec 2026)
+- sets.js holds 49 rounds + 1 bonus, each with a `cat` (Punctuation, Agreement, Modifiers, Apostrophes & more). New: p1-p14 punctuation (semicolon, colon, comma, full stop, no punctuation), a1-a10 tricky agreement, d1-d10 tricky dangling/misplaced modifiers. Blind-solved by an independent reviewer (p7, d2, d7 reworded).
+- Board lobby: choose 6 / 10 / 16 / All rounds and which topics. When the teacher presses Next from the lobby, `LIVE.randomPick` draws that many rounds spread across the topics, in random order, bonus last, saved as `state.pick` (phones follow). Every play (after Reset) draws a new set.
+- Solo practice plays all 50 in a new random order each time (bonus last).
